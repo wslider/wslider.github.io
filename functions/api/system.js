@@ -48,7 +48,7 @@ export async function onRequestPost(context) {
 
   await env.DB.prepare(`
     INSERT INTO days (date, day_type, theme, energy_level, step_count, highlight, wins)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(date) DO UPDATE SET
       day_type = excluded.day_type,
       theme = excluded.theme,
