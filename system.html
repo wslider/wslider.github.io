@@ -54,10 +54,11 @@
       <span id="indicator" class="htmx-indicator">Saving…</span>
     </form>
 
-    <div id="day-result"></div>
+    <div class="result-container" id="day-result"></div>
 
     <h2>Recent Days</h2>
     <div id="system-list"
+        class="system-list-container"
          hx-get="/api/system"
          hx-trigger="load, input delay:400ms from:#passcode"
          hx-vals="js:{passcode: document.querySelector('#passcode').value}"

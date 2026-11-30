@@ -179,3 +179,15 @@ button:hover {
   font-size: 1.25rem;
   opacity: 0.8;
 }
+
+.system-list-container {
+    display: flex; 
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 3vh;
+}
+
+.day {
+    border-bottom: 3px solid var(--mountainFog);
+    padding-bottom: 10px;
+}
