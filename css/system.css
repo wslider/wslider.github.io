@@ -181,13 +181,20 @@ button:hover {
 }
 
 .system-list-container {
-    display: flex; 
-    flex-direction: column;
-    justify-content: space-around;
-    gap: 3vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;          /* fixed unit instead of vh */
+  /* remove justify-content: space-around; */
 }
 
 .day {
-    border-bottom: 3px solid var(--mountainFog);
-    padding-bottom: 10px;
+  border-bottom: 3px solid var(--mountainFog);
+  padding-bottom: 0.75rem;
+  margin: 0;            /* just in case */
+}
+
+/* optional: remove border on the last day */
+.day:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
