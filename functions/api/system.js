@@ -12,9 +12,15 @@ export async function onRequestGet(context) {
 
   const html = results.map(day => `
     <div class="day">
-      <strong>${day.date}</strong> — ${day.theme || ""}
-      ${day.highlight ? `<br>Highlight: ${day.highlight}` : ""}
-      ${day.wins ? `<br>Wins: ${day.wins}` : ""}
+      <strong>## ${day.date}</strong> — ${day.theme || ""}
+      ${day.highlight ? `<br>## Highlight: ${day.highlight}` : ""}
+      ${day.wins ? `<br>## Wins: ${day.wins}` : ""}
+      ${day.energy_level ? `<br>## Energy: ${day.energy_level}` : ""}
+      ${day.step_count ? `<br>## Steps: ${day.step_count}` : ""}
+      <br> Lat: 
+      <br> Lon:
+      <br> Temp: 
+      <br> Copy Into Daily Note In Vault !
     </div>
   `).join("");
 
@@ -41,7 +47,7 @@ export async function onRequestPost(context) {
   const wins = form.get("wins") || null
 
   await env.DB.prepare(`
-    INSERT INTO days (date, day_type, theme, energy_level, step_count, highlight, wins, thanks, notes)
+    INSERT INTO days (date, day_type, theme, energy_level, step_count, highlight, wins)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(date) DO UPDATE SET
       day_type = excluded.day_type,
