@@ -1,4 +1,3 @@
-```markdown
 # William Slider — Portfolio
 
 **Live site:** [https://wslider.github.io](https://wslider.github.io)
@@ -111,4 +110,3 @@ The protected features (`/system` and `/prayer`) require a Cloudflare Pages envi
 ---
 
 Built and maintained by William Slider.
-```
