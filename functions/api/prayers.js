@@ -5,13 +5,13 @@ export async function onRequestPost(context) {
   const passcode = formData.get("passcode");
   const action   = formData.get("action");
 
-  if (passcode !== env.PRAYER_PASSCODE) {
+  if (passcode !== env.SYSTEM_PASSCODE) {
     return htmlResponse(`<div class="error">Invalid passcode</div>`, 401);
   }
 
   if (action === "create") {
     const prayer = formData.get("prayer")?.trim();
-    const name   = formData.get("name")?.trim() || null;
+    const name   = formData.get("name")?.trim() || "William";
     if (!prayer) return htmlResponse(`<div class="error">Prayer request is required</div>`, 400);
 
     await env.DB.prepare(
@@ -57,7 +57,7 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   const passcode = new URL(request.url).searchParams.get("passcode");
 
-  if (passcode !== env.PRAYER_PASSCODE) {
+  if (passcode !== env.SYSTEM_PASSCODE) {
     return htmlResponse(`<div class="error">Invalid passcode</div>`, 401);
   }
 
@@ -127,6 +127,9 @@ async function renderPrayerList(env) {
 
   return htmlResponse(html);
 }
+
+
+
 
 function htmlResponse(html, status = 200) {
   return new Response(html, {
