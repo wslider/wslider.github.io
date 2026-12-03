@@ -10,4 +10,7 @@ display plots / stats
 
 run star tracker weekly job report and save to obsidian/job_reports
 
+
+prayer requests to md in obsidian
 """
+
