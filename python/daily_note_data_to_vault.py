@@ -42,7 +42,6 @@ def write_daily_md():
         "Content-Type": "application/json",
     }
 
-    # Fixed: added quotes around date, removed trailing comma
     sql = f"""
         SELECT 
             date, 
@@ -58,7 +57,7 @@ def write_daily_md():
             lat, 
             lon, 
             temp_f
-        FROM day_requests
+        FROM days
         WHERE date = '{today}';
     """
 
@@ -78,7 +77,7 @@ def write_daily_md():
     md_lines = []
 
     for day in day_data:
-        date = day.get("date") or today          # Fixed: was day.get("")
+        date = day.get("date") or today
         day_type = day.get("day_type") or ""
         theme = day.get("theme") or ""
         energy_level = day.get("energy_level") or ""
@@ -112,7 +111,6 @@ def write_daily_md():
         md_lines.append(f"### **Temp F:** {temp_f}")
         md_lines.append("")
 
-    # Only add the iframe once (when creating the file for the first time)
     iframe = "<iframe src='https://williamslider.com/daily' style='width: 100%; height: 100vh;'></iframe>"
 
     output_path = VAULT_DIR / f"{today}.md"
@@ -121,12 +119,10 @@ def write_daily_md():
     if output_path.exists():
         existing = output_path.read_text(encoding="utf-8")
         
-        # Simple check: skip if this date's block already appears to be present
         if f"### **Date:** {today}" in existing:
             print(f"Data for {today} already exists in {output_path.name}. Skipping.")
             return
 
-        # Prepend new content
         combined = new_content + "\n\n" + existing.rstrip("\n") + "\n"
     else:
         combined = new_content + "\n\n" + iframe + "\n"
