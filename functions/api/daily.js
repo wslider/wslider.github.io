@@ -17,10 +17,11 @@ export async function onRequestGet(context) {
       ${day.wins ? `<br>## Wins: ${day.wins}` : ""}
       ${day.energy_level ? `<br>## Energy: ${day.energy_level}` : ""}
       ${day.step_count ? `<br>## Steps: ${day.step_count}` : ""}
-      <br> Lat: 
-      <br> Lon:
-      <br> Temp: 
-      <br> Copy Into Daily Note In Vault !
+      ${day.thanks ? `<br>## Thanks: ${day.thanks}` : ""}
+      ${day.contact ? `<br>## Contacts: ${day.contact}` : ""}
+      ${day.lat ? `<br>## Lat: ${day.lat}` : ""}
+      ${day.lon ? `<br>## Lon: ${day.lon}` : ""}
+      ${day.temp_f ? `<br>## Temp F: ${day.temp_f}` : ""}
     </div>
   `).join("");
 
@@ -44,19 +45,29 @@ export async function onRequestPost(context) {
   const energy_level = form.get("energy_level") || null;
   const step_count = form.get("step_count") || 10000;
   const highlight = form.get("highlight") || null;
-  const wins = form.get("wins") || null
+  const wins = form.get("wins") || null;
+  const thanks = form.get("thanks") || null;
+  const contact = form.get("contact") || null;
+  const lat = form.get("lat") || 38.27;
+  const lon = form.get("lon") || -85.42;
+  const temp_f = form.get("temp_f") || 35.0;
 
   await env.DB.prepare(`
-    INSERT INTO days (date, day_type, theme, energy_level, step_count, highlight, wins)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO days (date, day_type, theme, energy_level, step_count, highlight, wins, thanks, contact, lat, lon, temp_f)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(date) DO UPDATE SET
       day_type = excluded.day_type,
       theme = excluded.theme,
       energy_level = excluded.energy_level,
       step_count = excluded.step_count,
       highlight = excluded.highlight,
-      wins = excluded.wins
-  `).bind(date, day_type, theme, energy_level, step_count, highlight, wins).run();
+      wins = excluded.wins,
+      thanks = excluded.thanks,
+      contact = excluded.contact,
+      lat = excluded.lat,
+      lon = excluded.lon,
+      temp_f = excluded.temp_f,
+  `).bind(date, day_type, theme, energy_level, step_count, highlight, wins, thanks, contact, lat, lon, temp_f).run();
 
   return new Response(`<p>Saved ${date}</p>`, {
     headers: { "Content-Type": "text/html" }

@@ -49,6 +49,21 @@
       <label>Steps</label>
       <input type="number" name="step_count" value="10000">
 
+      <label>Thanks</label>
+      <input type="text" name="thanks">
+
+      <label>Contacts</label>
+      <input type="text" name="contact">
+
+      <label>Lat</label>
+      <input type="number" name="lat" value="38.27" step=".01">
+
+      <label>Lon</label>
+      <input type="number" name="lon" value="-85.42" step=".01">
+
+      <label>Temp F</label>
+      <input type="number" name="temp_f" value="35.0" step=".1">
+
       <input type="hidden" name="action" value="create">
       <button type="submit">Save Day</button>
       <span id="indicator" class="htmx-indicator">Saving…</span>
