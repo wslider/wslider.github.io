@@ -7,7 +7,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-VAULT_DIR = Path("../../../wslider/").resolve()
+SCRIPT_DIR = Path(__file__).resolve().parent
+VAULT_DIR = (SCRIPT_DIR / "../../../wslider").resolve()
 
 CLOUDFLARE_ACCOUNT_ID = os.environ["CLOUDFLARE_ACCOUNT_ID"]
 CLOUDFLARE_DATABASE_ID = os.environ["CLOUDFLARE_DATABASE_ID"]
@@ -73,6 +74,8 @@ def write_md():
         if answer_note:
             md_lines.append(f"- **Note:** {answer_note}")
         md_lines.append("")
+
+    md_lines.append("<iframe src='https://williamslider.com/prayer' style='width: 100%; height: 100vh;'></iframe>")
 
     output_path = VAULT_DIR / "Prayer List.md"
     output_path.write_text("\n".join(md_lines), encoding="utf-8")
