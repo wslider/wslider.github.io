@@ -1,3 +1,35 @@
+export async function onRequestGet(context) {
+  const { request, env } = context;
+  const passcode = new URL(request.url).searchParams.get("passcode");
+
+  if (passcode !== env.SYSTEM_PASSCODE) {
+    return new Response("Invalid passcode", { status: 401 });
+  }
+
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM days ORDER BY date DESC LIMIT 30"
+  ).all();
+
+  const html = results.map(day => `
+    <div class="day">
+      <strong>## ${day.date}</strong> — ${day.theme || ""}
+      ${day.highlight ? `<br>## Highlight: ${day.highlight}` : ""}
+      ${day.wins ? `<br>## Wins: ${day.wins}` : ""}
+      ${day.energy_level ? `<br>## Energy: ${day.energy_level}` : ""}
+      ${day.step_count ? `<br>## Steps: ${day.step_count}` : ""}
+      ${day.thanks ? `<br>## Thanks: ${day.thanks}` : ""}
+      ${day.contact ? `<br>## Contacts: ${day.contact}` : ""}
+      ${day.lat ? `<br>## Lat: ${day.lat}` : ""}
+      ${day.lon ? `<br>## Lon: ${day.lon}` : ""}
+      ${day.temp_f ? `<br>## Temp F: ${day.temp_f}` : ""}
+    </div>
+  `).join("");
+
+  return new Response(html || "<p>No days yet</p>", {
+    headers: { "Content-Type": "text/html" }
+  });
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const form = await request.formData();
