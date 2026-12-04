@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <title>Daily Note - System Tracker</title>
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
-  <link rel="stylesheet" href="css/system.css">
+  <link rel="stylesheet" href="css/daily.css">
 </head>
 <body>
   <div class="container">
     <h1>Daily Note</h1>
 
-    <form hx-post="/api/system"
-          hx-target="#day-result"
-          hx-swap="innerHTML"
-          hx-indicator="#indicator">
+    <form hx-post="/api/daily"
+      hx-target="#day-result"
+      hx-swap="innerHTML"
+      hx-indicator="#indicator">
       <input type="password" name="passcode" id="passcode" placeholder="Passcode" required>
 
       <label>Date</label>
@@ -33,7 +33,7 @@
         <option value="data_analysis">Data Analysis</option>
         <option value="web_portfolio">Web / Portfolio</option>
         <option value="detour">Detour</option>
-        <option value="systems_org">Systems / Org</option>
+        <option value="dailys_org">dailys / Org</option>
         <option value="recovery">Recovery</option>
       </select>
 
@@ -72,12 +72,12 @@
     <div class="result-container" id="day-result"></div>
 
     <h2>Recent Days</h2>
-    <div id="system-list"
-        class="system-list-container"
-         hx-get="/api/system"
-         hx-trigger="load, input delay:400ms from:#passcode"
-         hx-vals="js:{passcode: document.querySelector('#passcode').value}"
-         hx-swap="innerHTML">
+    <div id="daily-list"
+     class="daily-list-container"
+     hx-get="/api/daily"
+     hx-trigger="load, input delay:400ms from:#passcode"
+     hx-vals="js:{passcode: document.querySelector('#passcode').value}"
+     hx-swap="innerHTML">
       <p>Enter the passcode to view</p>
     </div>
   </div>
@@ -85,11 +85,11 @@
   <script>
   const passcodeInput = document.querySelector("#passcode");
 
-  const saved = localStorage.getItem("systemPasscode");
+  const saved = localStorage.getItem("dailyPasscode");
   if (saved) passcodeInput.value = saved;
 
   passcodeInput.addEventListener("input", () => {
-    localStorage.setItem("systemPasscode", passcodeInput.value);
+    localStorage.setItem("dailyPasscode", passcodeInput.value);
   });
 
   document.body.addEventListener("htmx:configRequest", (evt) => {
@@ -101,7 +101,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     if (passcodeInput.value) {
-      htmx.trigger("#system-list", "load");
+      htmx.trigger("#daily-list", "load");
     }
   });
   </script>
