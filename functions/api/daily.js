@@ -42,7 +42,7 @@ export async function onRequestPost(context) {
   const date = form.get("date");
   const day_type = form.get("day_type");
   const theme = form.get("theme");
-  const energy_level = form.get("energy_level") || null;
+  const energy_level = form.get("energy_level") || 7;
   const step_count = form.get("step_count") || 10000;
   const highlight = form.get("highlight") || null;
   const wins = form.get("wins") || null;
