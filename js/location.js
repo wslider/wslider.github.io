@@ -22,8 +22,8 @@ async function fillLocation() {
   const latInput = document.querySelector('input[name="lat"]');
   const lonInput = document.querySelector('input[name="lon"]');
 
-  if (latInput) latInput.value = coords.lat;
-  if (lonInput) lonInput.value = coords.lon;
+  if (latInput) latInput.value = Math.round(coords.lat * 100) / 100;
+  if (lonInput) lonInput.value = Math.round(coords.lon * 100) / 100;
 }
 
 // Run once the DOM is ready
