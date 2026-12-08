@@ -48,9 +48,12 @@ export async function onRequestPost(context) {
   const wins = form.get("wins") || null;
   const thanks = form.get("thanks") || null;
   const contact = form.get("contact") || null;
-  const lat = form.get("lat") || 38.27;
-  const lon = form.get("lon") || -85.42;
+  const lat = form.get("lat") || 38.50;
+  const lon = form.get("lon") || -85.00;
   const temp_f = form.get("temp_f") || 35.0;
+
+  
+        console.log(`User: ${lat}, ${lon}`)
 
   await env.DB.prepare(`
     INSERT INTO days (date, day_type, theme, energy_level, step_count, highlight, wins, thanks, contact, lat, lon, temp_f)
