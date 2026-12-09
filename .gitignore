@@ -9,6 +9,9 @@
 .env/
 env/
 
+# D1 backups
+csv_backups/
+
 # Build / dist
 dist/
 build/
