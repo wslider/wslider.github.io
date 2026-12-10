@@ -14,10 +14,11 @@ V1. Append to Daily Note in Obsidian Vault
 
 import os
 import requests
-
 from datetime import datetime
 from pathlib import Path
 from dotenv import load_dotenv
+
+from weather_data import add_weather_data
 
 load_dotenv()
 
@@ -30,6 +31,8 @@ CLOUDFLARE_API_TOKEN = os.environ["CLOUDFLARE_API_TOKEN"]
 
 
 def write_daily_md():
+    # Ensure weather data is updated first
+    add_weather_data()
 
     url = (
         f"https://api.cloudflare.com/client/v4/accounts/"
@@ -43,9 +46,7 @@ def write_daily_md():
 
     today = datetime.now().strftime("%Y-%m-%d")
 
-    # sql query update to previous days where md_written = 0
-
-    sql = f"""
+    sql = """
         SELECT 
             date, 
             day_type, 
@@ -62,11 +63,11 @@ def write_daily_md():
             temp_f
         FROM days
         WHERE md_written = 0
-            and date < '{today}'
-        ORDER by date ASC;
+          AND date < ?
+        ORDER BY date ASC;
     """
 
-    resp = requests.post(url, headers=headers, json={"sql": sql})
+    resp = requests.post(url, headers=headers, json={"sql": sql, "params": [today]})
     resp.raise_for_status()
     payload = resp.json()
 
@@ -76,16 +77,10 @@ def write_daily_md():
     days_data = payload["result"][0]["results"]
 
     if not days_data:
-        print(f"No data found for {today}")
+        print("No pending days found.")
         return
 
     for day in days_data:
-        day.get("date")
-
-        # build markdown for each day
-
-        md_lines = []
-   
         date = day.get("date") or today
         highlight = day.get("highlight") or ""
         day_type = day.get("day_type") or ""
@@ -99,26 +94,28 @@ def write_daily_md():
         lon = day.get("lon") or ""
         temp_f = day.get("temp_f") or ""
 
-        md_lines.append("---")
-        md_lines.append(f"### **Date:** {date}")
-        md_lines.append(f"### **Highlight:** {highlight}")
-        md_lines.append("")
-        md_lines.append(f"### **Type:** {day_type}")
-        md_lines.append(f"### **Theme:** {theme}")
-        md_lines.append("")
-        md_lines.append(f"### **Wins:** {wins}")
-        md_lines.append("")
-        md_lines.append(f"### **Thanks:** {thanks}")
-        md_lines.append("")
-        md_lines.append(f"### **Contacts:** {contact}")
-        md_lines.append("")
-        md_lines.append(f"### **Energy Level:** {energy_level}")
-        md_lines.append(f"### **Steps:** {step_count}")
-        md_lines.append("")
-        md_lines.append(f"### **Lat:** {lat}")
-        md_lines.append(f"### **Lon:** {lon}")
-        md_lines.append(f"### **Temp F:** {temp_f}")
-        md_lines.append("")
+        md_lines = [
+            "---",
+            f"### **Date:** {date}",
+            f"### **Highlight:** {highlight}",
+            "",
+            f"### **Type:** {day_type}",
+            f"### **Theme:** {theme}",
+            "",
+            f"### **Wins:** {wins}",
+            "",
+            f"### **Thanks:** {thanks}",
+            "",
+            f"### **Contacts:** {contact}",
+            "",
+            f"### **Energy Level:** {energy_level}",
+            f"### **Steps:** {step_count}",
+            "",
+            f"### **Lat:** {lat}",
+            f"### **Lon:** {lon}",
+            f"### **Temp F:** {temp_f}",
+            "",
+        ]
 
         new_content = "\n".join(md_lines)
         output_path = VAULT_DIR / f"{date}.md"
@@ -128,12 +125,10 @@ def write_daily_md():
 
         if output_path.exists():
             existing = output_path.read_text(encoding="utf-8")
-            # Edge case: file was written on a previous run but the
-            # UPDATE md_written = 1 failed (network error, crash, etc.).
-            # The row is still marked pending, so check the file content
-            # to avoid prepending a duplicate block.
+            # Avoid duplicate blocks if a previous run wrote the file
+            # but failed to mark md_written = 1
             if marker in existing:
-                print(f"{date}: already present in file — will just mark written.")
+                print(f"{date}: already present in file — marking written.")
                 wrote = True
             else:
                 combined = new_content + "\n\n" + existing.rstrip("\n") + "\n"
@@ -141,20 +136,18 @@ def write_daily_md():
                 print(f"{date}: prepended to existing file.")
                 wrote = True
         else:
-            # File doesn't exist yet - write the md content
             output_path.write_text(new_content + "\n", encoding="utf-8")
             print(f"{date}: created new file.")
             wrote = True
 
-        # Only mark written if we successfully handled the file
+        # Only mark written if the file was successfully handled
         if wrote:
-            sql_update = f"UPDATE days SET md_written = 1 WHERE date = '{date}';"
-            print(f"Running: {sql_update}")          # debug
-            upd = requests.post(url, headers=headers, json={"sql": sql_update})
-            
-            print("Status:", upd.status_code)
-            # print("Response:", upd.text)            
-            
+            sql_update = "UPDATE days SET md_written = 1 WHERE date = ?;"
+            upd = requests.post(
+                url,
+                headers=headers,
+                json={"sql": sql_update, "params": [date]},
+            )
             upd.raise_for_status()
             upd_payload = upd.json()
             if not upd_payload.get("success"):
@@ -162,8 +155,7 @@ def write_daily_md():
             else:
                 print(f"{date}: marked md_written = 1")
 
-    output_path.write_text(combined, encoding="utf-8")
-    print(f"Wrote {len(days_data)} day(s) to {output_path}")
+    print(f"Processed {len(days_data)} day(s).")
 
 
 if __name__ == "__main__":
