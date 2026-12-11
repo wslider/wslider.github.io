@@ -47,7 +47,7 @@ def get_weather(lat: float, lon: float, date: str) -> float | None:
         temps = daily.Variables(0).ValuesAsNumpy()
         if temps is None or len(temps) == 0 or pd.isna(temps[0]):
             return None
-        return float(temps[0])
+        return round(float(temps[0]), 1)
     except Exception as e:
         print(f"Weather API error for {date}: {e}")
         return None

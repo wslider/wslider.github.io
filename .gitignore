@@ -9,6 +9,18 @@
 .env/
 env/
 
+# Requests / Open-Meteo caches
+.cache/
+.cache.sqlite
+.cache.sqlite-shm
+.cache.sqlite-wal
+*.cache
+
+# Python bytecode / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
 # D1 backups
 csv_backups/
 
