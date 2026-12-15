@@ -24,6 +24,7 @@ load_dotenv()
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 VAULT_DIR = (SCRIPT_DIR / "../../../wslider").resolve()
+DAILY_DB_DIR = VAULT_DIR / "daily_db"
 
 CLOUDFLARE_ACCOUNT_ID = os.environ["CLOUDFLARE_ACCOUNT_ID"]
 CLOUDFLARE_DATABASE_ID = os.environ["CLOUDFLARE_DATABASE_ID"]
@@ -118,7 +119,7 @@ def write_daily_md():
         ]
 
         new_content = "\n".join(md_lines)
-        output_path = VAULT_DIR / f"{date}.md"
+        output_path = DAILY_DB_DIR / f"{date}-db.md"
         marker = f"### **Date:** {date}"
 
         wrote = False
