@@ -17,6 +17,16 @@ async function loadContacts() {
   }
 }
 
+function syncHiddenFields() {
+  const dateEl = document.getElementById("date");
+  const passcodeEl = document.getElementById("passcode");
+  const contactsDate = document.getElementById("contacts-date");
+  const contactsPasscode = document.getElementById("contacts-passcode");
+
+  if (dateEl && contactsDate) contactsDate.value = dateEl.value;
+  if (passcodeEl && contactsPasscode) contactsPasscode.value = passcodeEl.value;
+}
+
 function createContactRow() {
   const row = document.createElement("div");
   row.className = "contact-row";
@@ -35,7 +45,7 @@ function createContactRow() {
 
   contactsList.forEach(c => {
     const opt = document.createElement("option");
-    opt.value = c.contacts_id;          // ← this is the important part
+    opt.value = c.contacts_id;
     opt.textContent = c.name;
     select.appendChild(opt);
   });
@@ -84,6 +94,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   loadContacts();
-  syncHiddenFields(); // initial sync in case values are already filled
+  syncHiddenFields();
 });
 
