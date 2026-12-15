@@ -52,9 +52,6 @@
       <label>Thanks</label>
       <input type="text" name="thanks">
 
-      <label>Contacts</label>
-      <input type="text" name="contact">
-
       <label>Lat</label>
       <input type="number" name="lat" value="38.27" step=".01">
 
@@ -70,6 +67,29 @@
     </form>
 
     <div class="result-container" id="day-result"></div>
+
+    <h2>Contacts for the day</h2>
+
+    <form id="contacts-form"
+          hx-post="/api/day_contacts"
+          hx-target="#contacts-result"
+          hx-swap="innerHTML"
+          hx-indicator="#contacts-indicator">
+
+      <input type="hidden" name="date" id="contacts-date">
+      <input type="hidden" name="passcode" id="contacts-passcode">
+
+      <div id="contact-rows"></div>
+
+      <button type="button" id="add-contact-btn">+ Add contact</button>
+      <br><br>
+      <button type="submit">Save Contacts</button>
+      <span id="contacts-indicator" class="htmx-indicator">Saving…</span>
+    </form>
+
+    <div id="contacts-result"></div>
+
+    
 
     <h2>Recent Days</h2>
     <div id="daily-list"
@@ -105,6 +125,7 @@
     }
   });
   </script>
+  <script type="module" src="js/daily-contacts.js"></script>
   <script type="module" src="js/location.js"></script>
 </body>
 </html>
