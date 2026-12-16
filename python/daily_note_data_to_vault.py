@@ -86,9 +86,9 @@ def build_day_markdown(day: dict, contacts: list[dict]) -> str:
         lines.append("")
         for c in contacts:
             lines.extend([
-                f"### **Name:** {c.get('name') or ''}",
-                f"### **Method:** {c.get('method') or ''}",
-                f"### **Notes:** {c.get('notes') or ''}",
+                f"- #### **Name:** {c.get('name') or ''}",
+                f"- #### **Method:** {c.get('method') or ''}",
+                f"- #### **Notes:** {c.get('notes') or ''}",
                 "",
             ])
 
