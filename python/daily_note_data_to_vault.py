@@ -45,7 +45,7 @@ def fetch_contacts(date: str) -> list[dict]:
     sql = """
         SELECT c.name AS name, dc.method AS method, dc.notes AS notes
         FROM day_contacts dc
-        INNER JOIN contacts c ON dc.contact_id = c.contacts_id
+        INNER JOIN contacts c ON dc.contact_id = c.contact_id
         WHERE dc.date = ?
         ORDER BY name ASC
         LIMIT 50;

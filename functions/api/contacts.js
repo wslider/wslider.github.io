@@ -14,7 +14,7 @@ export async function onRequestPost(context) {
     }
 
     const { results } = await env.DB.prepare(
-      "SELECT contacts_id, name FROM contacts ORDER BY name ASC"
+      "SELECT contact_id, name FROM contacts ORDER BY name ASC"
     ).all();
 
     return new Response(JSON.stringify({ success: true, contacts: results || [] }), {

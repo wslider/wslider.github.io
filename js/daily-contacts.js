@@ -60,7 +60,7 @@ function createContactRow() {
 
   contactsList.forEach(c => {
     const opt = document.createElement("option");
-    opt.value = c.contacts_id;
+    opt.value = c.contact_id;
     opt.textContent = c.name;
     select.appendChild(opt);
   });
