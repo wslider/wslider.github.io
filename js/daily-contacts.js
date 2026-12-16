@@ -1,5 +1,3 @@
-// js/daily-contacts.js
-
 let contactsList = [];
 
 async function loadContacts() {
@@ -13,7 +11,6 @@ async function loadContacts() {
       body: JSON.stringify({ passcode }),
     });
 
-    // Check status + content type before parsing
     const contentType = resp.headers.get("content-type") || "";
     if (!resp.ok || !contentType.includes("application/json")) {
       const text = await resp.text();
@@ -32,14 +29,20 @@ async function loadContacts() {
   }
 }
 
-function syncHiddenFields() {
-  const dateEl = document.getElementById("date");
-  const passcodeEl = document.getElementById("passcode");
+function syncDate() {
+  const mainDate = document.getElementById("date");
   const contactsDate = document.getElementById("contacts-date");
-  const contactsPasscode = document.getElementById("contacts-passcode");
+  if (mainDate && contactsDate && mainDate.value) {
+    contactsDate.value = mainDate.value;
+  }
+}
 
-  if (dateEl && contactsDate) contactsDate.value = dateEl.value;
-  if (passcodeEl && contactsPasscode) contactsPasscode.value = passcodeEl.value;
+function syncHiddenFields() {
+  const passcodeEl = document.getElementById("passcode");
+  const contactsPasscode = document.getElementById("contacts-passcode");
+  if (passcodeEl && contactsPasscode) {
+    contactsPasscode.value = passcodeEl.value;
+  }
 }
 
 function createContactRow() {
@@ -61,7 +64,7 @@ function createContactRow() {
 
   contactsList.forEach(c => {
     const opt = document.createElement("option");
-    opt.value = c.contacts_id;
+    opt.value = c.contact_id;
     opt.textContent = c.name;
     select.appendChild(opt);
   });
@@ -112,19 +115,30 @@ document.addEventListener("DOMContentLoaded", () => {
   const dateInput = document.getElementById("date");
   const passcodeInput = document.getElementById("passcode");
 
+  // Initial sync
+  syncDate();
+  syncHiddenFields();
+
+  // Keep contacts date in sync with main form date
+  if (dateInput) {
+    dateInput.addEventListener("change", syncDate);
+  }
+
+  // Keep passcode in sync
+  if (passcodeInput) {
+    passcodeInput.addEventListener("input", () => {
+      syncHiddenFields();
+      setTimeout(loadContacts, 300);
+    });
+  }
+
+  // Add contact row button
   if (addBtn) {
     addBtn.addEventListener("click", () => {
       document.getElementById("contact-rows").appendChild(createContactRow());
     });
   }
 
-  if (dateInput) dateInput.addEventListener("change", syncHiddenFields);
-  if (passcodeInput) {
-    passcodeInput.addEventListener("input", syncHiddenFields);
-    passcodeInput.addEventListener("input", () => setTimeout(loadContacts, 300));
-  }
-
+  // Load contacts on page load if passcode is already filled
   loadContacts();
-  syncHiddenFields();
 });
-

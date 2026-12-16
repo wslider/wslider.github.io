@@ -68,28 +68,28 @@
 
     <div class="result-container" id="day-result"></div>
 
-    <h2>Contacts for the day</h2>
+<h2>Contacts for the day</h2>
 
-    <form id="contacts-form"
-          hx-post="/api/day_contacts"
-          hx-target="#contacts-result"
-          hx-swap="innerHTML"
-          hx-indicator="#contacts-indicator">
+<form id="contacts-form"
+      hx-post="/api/day_contacts"
+      hx-target="#contacts-result"
+      hx-swap="innerHTML"
+      hx-indicator="#contacts-indicator">
 
-      <input type="hidden" name="date" id="contacts-date">
-      <input type="hidden" name="passcode" id="contacts-passcode">
+  <input type="hidden" name="passcode" id="contacts-passcode">
 
-      
-      <div id="contact-rows"></div>
-      
+  <label>Date</label>
+  <input type="date" name="date" id="contacts-date" required>
 
-      <button type="button" id="add-contact-btn">+ Add contact</button>
-      <br><br>
-      <button type="submit">Save Contacts</button>
-      <span id="contacts-indicator" class="htmx-indicator">Saving…</span>
-    </form>
+  <div id="contact-rows"></div>
 
-    <div id="contacts-result"></div>
+  <button type="button" id="add-contact-btn">+ Add contact</button>
+  <br><br>
+  <button type="submit">Save Contacts</button>
+  <span id="contacts-indicator" class="htmx-indicator">Saving…</span>
+</form>
+
+<div id="contacts-result"></div>
 
     
 
