@@ -49,6 +49,7 @@ function createContactRow() {
   row.style.padding = "0.5rem";
   row.style.border = "1px solid #ddd";
 
+  // Contact select
   const select = document.createElement("select");
   select.name = "contact_id";
   select.required = true;
@@ -60,21 +61,36 @@ function createContactRow() {
 
   contactsList.forEach(c => {
     const opt = document.createElement("option");
-    opt.value = c.contact_id;
+    opt.value = c.contacts_id;
     opt.textContent = c.name;
     select.appendChild(opt);
   });
 
-  const method = document.createElement("input");
-  method.type = "text";
+  // Method select
+  const method = document.createElement("select");
   method.name = "method";
-  method.placeholder = "Method";
+  method.required = true;
 
+  const methodPlaceholder = document.createElement("option");
+  methodPlaceholder.value = "";
+  methodPlaceholder.textContent = "-- Method --";
+  method.appendChild(methodPlaceholder);
+
+  const methods = ["text", "email", "letter", "call", "meet", "event", "other"];
+  methods.forEach(m => {
+    const opt = document.createElement("option");
+    opt.value = m;
+    opt.textContent = m.charAt(0).toUpperCase() + m.slice(1);
+    method.appendChild(opt);
+  });
+
+  // Notes
   const notes = document.createElement("input");
   notes.type = "text";
   notes.name = "notes";
   notes.placeholder = "Notes";
 
+  // Remove button
   const removeBtn = document.createElement("button");
   removeBtn.type = "button";
   removeBtn.textContent = "Remove";
