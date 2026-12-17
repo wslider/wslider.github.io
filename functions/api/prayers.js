@@ -10,24 +10,32 @@ export async function onRequestPost(context) {
   }
 
   if (action === "create") {
-    const prayer = formData.get("prayer")?.trim();
-    const name   = formData.get("name")?.trim() || "William";
+    const prayer  = formData.get("prayer")?.trim();
+    const name    = formData.get("name")?.trim() || "William";
+    const urgency = formData.get("urgency") || "5";
+    const ongoing = formData.get("ongoing") || "0";
+
     if (!prayer) return htmlResponse(`<div class="error">Prayer request is required</div>`, 400);
 
     await env.DB.prepare(
-      "INSERT INTO prayer_requests (request, name) VALUES (?, ?)"
-    ).bind(prayer, name).run();
+      "INSERT INTO prayer_requests (request, name, urgency, ongoing) VALUES (?, ?, ?, ?)"
+    ).bind(prayer, name, urgency, ongoing).run();
   }
 
   else if (action === "update") {
-    const id     = formData.get("id");
-    const prayer = formData.get("prayer")?.trim();
-    const name   = formData.get("name")?.trim() || null;
+    const id      = formData.get("id");
+    const prayer  = formData.get("prayer")?.trim();
+    const name    = formData.get("name")?.trim() || null;
+    const urgency = formData.get("urgency");
+    const ongoing = formData.get("ongoing");
+
     if (!id || !prayer) return htmlResponse(`<div class="error">Missing data</div>`, 400);
 
     await env.DB.prepare(
-      "UPDATE prayer_requests SET request = ?, name = ? WHERE id = ?"
-    ).bind(prayer, name, id).run();
+      `UPDATE prayer_requests
+       SET request = ?, name = ?, urgency = ?, ongoing = ?
+       WHERE id = ?`
+    ).bind(prayer, name, urgency, ongoing, id).run();
   }
 
   else if (action === "delete") {
@@ -43,13 +51,12 @@ export async function onRequestPost(context) {
     if (!id) return htmlResponse(`<div class="error">Missing id</div>`, 400);
 
     await env.DB.prepare(
-      `UPDATE prayer_requests 
+      `UPDATE prayer_requests
        SET answered = 1, answered_on = datetime('now'), answer_note = ?
        WHERE id = ?`
     ).bind(answer_note, id).run();
   }
 
-  // Always return the fresh list so HTMX can swap it
   return await renderPrayerList(env);
 }
 
@@ -68,9 +75,9 @@ export async function onRequestGet(context) {
 
 async function renderPrayerList(env) {
   const { results } = await env.DB.prepare(
-    `SELECT id, request, name, created_at, answered, answered_on, answer_note
+    `SELECT id, request, name, created_at, answered, answered_on, answer_note, urgency, ongoing
      FROM prayer_requests
-     ORDER BY answered ASC, created_at DESC
+     ORDER BY answered ASC, urgency DESC
      LIMIT 50`
   ).all();
 
@@ -87,6 +94,26 @@ async function renderPrayerList(env) {
          </div>`
       : "";
 
+    const urgencyOptions = [1,2,3,4,5,6,7,8,9,10].map(n => {
+      const labels = {
+        1: "1 – Ongoing / routine",
+        2: "2 – Low urgency",
+        3: "3 – Mild concern",
+        4: "4 – Moderate",
+        5: "5 – Default",
+        6: "6 – Urgent",
+        7: "7 – High Priority",
+        8: "8 – Critical",
+        9: "9 – Extremely Urgent",
+        10: "10 – Emergency"
+      };
+      const selected = String(row.urgency) === String(n) ? "selected" : "";
+      return `<option value="${n}" ${selected}>${labels[n]}</option>`;
+    }).join("");
+
+    const ongoingYes = String(row.ongoing) === "1" ? "selected" : "";
+    const ongoingNo  = String(row.ongoing) !== "1" ? "selected" : "";
+
     return `
       <div class="prayer ${answered}">
         <p>${escapeHtml(row.request)}</p>
@@ -95,16 +122,21 @@ async function renderPrayerList(env) {
         ${answerInfo}
 
         <div class="actions">
-          <!-- Edit -->
           <form hx-post="/api/prayers" hx-target="#prayer-list" hx-swap="innerHTML" style="display:inline">
             <input type="hidden" name="action" value="update">
             <input type="hidden" name="id" value="${row.id}">
             <input type="text" name="prayer" value="${escapeHtml(row.request)}" required>
             <input type="text" name="name" value="${escapeHtml(row.name || "")}" placeholder="Name">
+            <select name="urgency" required>
+              ${urgencyOptions}
+            </select>
+            <select name="ongoing" required>
+              <option value="0" ${ongoingNo}>No</option>
+              <option value="1" ${ongoingYes}>Yes</option>
+            </select>
             <button type="submit">Save</button>
           </form>
 
-          <!-- Mark Answered -->
           ${!row.answered ? `
           <form hx-post="/api/prayers" hx-target="#prayer-list" hx-swap="innerHTML" style="display:inline">
             <input type="hidden" name="action" value="answer">
@@ -113,7 +145,6 @@ async function renderPrayerList(env) {
             <button type="submit">Mark Answered</button>
           </form>` : ""}
 
-          <!-- Delete -->
           <form hx-post="/api/prayers" hx-target="#prayer-list" hx-swap="innerHTML" style="display:inline"
                 hx-confirm="Delete this prayer request?">
             <input type="hidden" name="action" value="delete">
@@ -127,9 +158,6 @@ async function renderPrayerList(env) {
 
   return htmlResponse(html);
 }
-
-
-
 
 function htmlResponse(html, status = 200) {
   return new Response(html, {

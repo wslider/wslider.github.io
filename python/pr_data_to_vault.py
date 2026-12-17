@@ -25,9 +25,9 @@ def write_md():
         "Content-Type": "application/json",
     }
     sql = """
-        SELECT request, name, created_at, answered, answered_on, answer_note
+        SELECT request, name, created_at, urgency, ongoing, answered, answered_on, answer_note
         FROM prayer_requests
-        ORDER BY answered ASC, created_at DESC
+        ORDER BY answered ASC, urgency DESC;
     """
 
     resp = requests.post(url, headers=headers, json={"sql": sql})
@@ -60,6 +60,11 @@ def write_md():
         request = prayer.get("request") or "Unspoken"
         name = prayer.get("name") or "Anonymous"
         created_at = prayer.get("created_at") or ""
+        urgency = prayer.get("urgency") or ""
+        if (prayer.get("ongoing") == 0):
+            ongoing_text = "No"
+        else:
+            ongoing_text = "Yes"
         answered = prayer.get("answered") or 0
         answered_on = prayer.get("answered_on") or ""
         answer_note = prayer.get("answer_note") or ""
@@ -68,6 +73,8 @@ def write_md():
         md_lines.append(f"### {request}")
         md_lines.append(f"- **Name:** {name}")
         md_lines.append(f"- **Date:** {created_at}")
+        md_lines.append(f"- **Urgency:** {urgency}")
+        md_lines.append(f"- **Ongoing:** {ongoing_text}")
         md_lines.append(f"- **Answered:** {answered}")
         if answered_on:
             md_lines.append(f"- **Answered On:** {answered_on}")
