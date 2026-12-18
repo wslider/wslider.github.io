@@ -18,7 +18,6 @@ export async function onRequestGet(context) {
       ${day.energy_level ? `<br>## Energy: ${day.energy_level}` : ""}
       ${day.step_count ? `<br>## Steps: ${day.step_count}` : ""}
       ${day.thanks ? `<br>## Thanks: ${day.thanks}` : ""}
-      ${day.contact ? `<br>## Contacts: ${day.contact}` : ""}
       ${day.lat ? `<br>## Lat: ${day.lat}` : ""}
       ${day.lon ? `<br>## Lon: ${day.lon}` : ""}
       ${day.temp_f ? `<br>## Temp F: ${day.temp_f}` : ""}
@@ -47,7 +46,6 @@ export async function onRequestPost(context) {
   const highlight = form.get("highlight") || null;
   const wins = form.get("wins") || null;
   const thanks = form.get("thanks") || null;
-  const contact = form.get("contact") || null;
   const lat = form.get("lat") || 38.50;
   const lon = form.get("lon") || -85.00;
   const temp_f = form.get("temp_f") || 35.0;
@@ -56,8 +54,8 @@ export async function onRequestPost(context) {
         console.log(`User: ${lat}, ${lon}`)
 
   await env.DB.prepare(`
-    INSERT INTO days (date, day_type, theme, energy_level, step_count, highlight, wins, thanks, contact, lat, lon, temp_f)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO days (date, day_type, theme, energy_level, step_count, highlight, wins, thanks, lat, lon, temp_f)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(date) DO UPDATE SET
       day_type = excluded.day_type,
       theme = excluded.theme,
@@ -66,11 +64,10 @@ export async function onRequestPost(context) {
       highlight = excluded.highlight,
       wins = excluded.wins,
       thanks = excluded.thanks,
-      contact = excluded.contact,
       lat = excluded.lat,
       lon = excluded.lon,
       temp_f = excluded.temp_f
-  `).bind(date, day_type, theme, energy_level, step_count, highlight, wins, thanks, contact, lat, lon, temp_f).run();
+  `).bind(date, day_type, theme, energy_level, step_count, highlight, wins, thanks, lat, lon, temp_f).run();
 
   return new Response(`<p>Saved ${date}</p>`, {
     headers: { "Content-Type": "text/html" }
