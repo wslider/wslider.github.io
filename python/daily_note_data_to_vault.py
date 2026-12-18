@@ -112,7 +112,6 @@ def write_daily_md():
             wins, 
             highlight, 
             thanks, 
-            contact, 
             lat, 
             lon, 
             temp_f
