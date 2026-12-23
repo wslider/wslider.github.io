@@ -66,6 +66,10 @@ textarea::placeholder {
   color: rgba(255, 255, 255, 0.5);
 }
 
+select {
+  font-size: 1.4rem;
+}
+
 textarea {
   min-height: 110px;
   resize: vertical;
